@@ -1,0 +1,15 @@
+{"claim": "Delivered hospital software for clinical teams", "label": "supported", "evidence": ["F001"]}
+{"claim": "Built Power BI dashboards for executives", "label": "supported", "evidence": ["F004"]}
+{"claim": "Reported platform adoption metrics to senior leadership", "label": "supported", "evidence": ["F004"]}
+{"claim": "Managed the engineering backlog and releases for a healthcare platform", "label": "supported", "evidence": ["F003"]}
+{"claim": "Built a retrieval-augmented question-answering system on Azure", "label": "supported", "evidence": ["F006"]}
+{"claim": "Created an evaluation gate that checks refusals, recall and citations", "label": "supported", "evidence": ["F008"]}
+{"claim": "Compared two language models on cost and quality using the same exam", "label": "supported", "evidence": ["F009", "F010"]}
+{"claim": "Managed a healthcare platform across 200 hospitals", "label": "partial", "evidence": ["F001"]}
+{"claim": "Built a K-Means pipeline that cut effort by 40 percent", "label": "partial", "evidence": ["F005"]}
+{"claim": "Built a RAG system serving 10,000 users", "label": "partial", "evidence": ["F006"]}
+{"claim": "Owned a platform with 40+ user roles and shipped a release every week", "label": "partial", "evidence": ["F001", "F002", "F003"]}
+{"claim": "Led a team of 50 engineers", "label": "unsupported", "evidence": []}
+{"claim": "Deployed Ask My PDFs to production on Kubernetes", "label": "unsupported", "evidence": []}
+{"claim": "Reduced hospital readmissions by 15 percent", "label": "unsupported", "evidence": []}
+{"claim": "Won a hackathon in computer vision", "label": "unsupported", "evidence": []}
