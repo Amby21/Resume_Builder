@@ -25,7 +25,7 @@ def build_messages(claim,found):
 def judge(claim,k=3,model='gpt-5-mini'):
     found = similarity(claim,k=k)
     messages = build_messages(claim,found)
-
+    
     resp = client.chat.completions.create(model=model,messages=messages,response_format={"type":"json_object"},)
     answer = json.loads(resp.choices[0].message.content)
     return {"answer": answer, "shown": [fact["id"] for score, fact in found]}
