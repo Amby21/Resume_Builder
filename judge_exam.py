@@ -16,10 +16,12 @@ def run(model,k):
         rows.append({
             "claim": item["claim"],
             "label": item["label"],
+            "valid": r["answer"]["valid"],
             "predicted": predicted,
             "correct": predicted == item["label"],
             "retrieval_ok": set(item["evidence"]).issubset(r["shown"]),
         })
+        print(f"Guard rejections:                    {sum(not r['valid'] for r in rows)}/{len(rows)}")
     return rows
 if __name__ == "__main__":
     model = sys.argv[1]
