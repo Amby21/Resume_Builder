@@ -30,8 +30,10 @@ def judge(claim,k=5,model='gpt-5-mini'):
     try:
         resp = client.chat.completions.create(model=model, messages=messages, response_format={"type": "json_object"})
         raw = json.loads(resp.choices[0].message.content)
+        usage = resp.usage
     except Exception as e:
         answer = fail("model call or JSON failed: " + type(e).__name__)
     else:
         answer = validate(raw, shown)
-    return {"answer": answer, "shown": shown}
+        
+    return {"answer": answer, "shown": shown, "model": resp.model, "prompt tokens": usage.prompt_tokens,"completion_tokens": usage.completion_tokens,"reasoning_tokens": usage.completion_tokens_details.reasoning_tokens}
