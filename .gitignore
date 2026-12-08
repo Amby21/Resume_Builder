@@ -9,4 +9,5 @@ pii_audit.log
 __pycache__/
 *.pyc
 .venv/
+.db
 venv/
