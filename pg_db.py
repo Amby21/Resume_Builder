@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-
+from embed_facts import embed_all
 import psycopg
 from dotenv import load_dotenv
 
@@ -28,7 +28,8 @@ FACTS_PATH = Path(__file__).parent / "facts.jsonl"
 
 
 def sync_facts(conn, path=FACTS_PATH):
-    """Upsert facts: new ids are inserted, existing ids are updated. Leaves `embedding` alone."""
+    """Upsert facts: new ids are inserted, existing ids are updated.
+    If a fact's text changed, its embedding is reset to NULL so embed_missing redoes it."""
     facts = load_facts(path)
     # verified stays True/False: the column is BOOLEAN now, so no int()
     values = [(fact["id"], fact["text"], fact["source"], fact["verified"]) for fact in facts]
@@ -41,7 +42,34 @@ def sync_facts(conn, path=FACTS_PATH):
                 ON CONFLICT (id) DO UPDATE SET
                     text = EXCLUDED.text,
                     source = EXCLUDED.source,
-                    verified = EXCLUDED.verified""",
+                    verified = EXCLUDED.verified,
+                    -- facts.text is the OLD text, EXCLUDED.text the NEW one
+                    embedding = CASE
+                        WHEN facts.text IS DISTINCT FROM EXCLUDED.text THEN NULL
+                        ELSE facts.embedding
+                    END""",
+                values,
+            )
+    return len(values)
+
+def embed_missing(conn):
+    """Embed only facts whose embedding is NULL. Returns how many were embedded."""
+    # IS NULL, not = NULL: comparing anything with NULL gives "unknown", never true
+    rows = conn.execute(
+        "SELECT id, text FROM facts WHERE embedding IS NULL ORDER BY id"
+    ).fetchall()                       # list of (id, text) tuples
+    if not rows:
+        return 0                       # nothing missing: no API call, no cost
+
+    # embed_all expects dicts with a "text" key, so convert the tuples
+    facts = embed_all([{"id": fact_id, "text": text} for fact_id, text in rows])
+
+    # order must match the SQL: embedding first (%s::vector), then id
+    values = [(fact["embedding"], fact["id"]) for fact in facts]
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.executemany(
+                "UPDATE facts SET embedding = %s::vector WHERE id = %s",
                 values,
             )
     return len(values)
@@ -53,3 +81,5 @@ if __name__ == "__main__":
         print("schema ready")
         n = sync_facts(conn)
         print(f"synced {n} facts")
+        e = embed_missing(conn)
+        print(f"embedded {e} facts")

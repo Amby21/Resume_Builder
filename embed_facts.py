@@ -19,12 +19,12 @@ client = AzureOpenAI(azure_ad_token_provider=token_provider,
 def embed_all(facts):
     embed_text = [fact['text'] for fact in facts]
     resp = client.embeddings.create(model=EMBED_MODEL,input=embed_text)
+    # fail closed: check BEFORE attaching, so no fact gets a wrong vector
+    if len(resp.data) != len(facts):
+        raise ValueError(f"Embedding and facts mismatch: {len(resp.data)} vectors for {len(facts)} facts")
     for fact, item in zip(facts,resp.data):
         fact['embedding'] = item.embedding
-    if len(resp.data) == len(facts):
-        return facts
-    else:
-        print("Embedding and facts mismatch.")
+    return facts
 
 if __name__ == "__main__":
     facts = load_facts('facts.jsonl')
