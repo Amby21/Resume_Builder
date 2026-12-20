@@ -1,28 +1,28 @@
 from facts import load_facts
 from judge import judge, PROMPT_VERSION
 import sys
-from db import connect,sync_facts,start_run,log_check
-from pg_db import connect as pg_connect
+# from db import connect,sync_facts,start_run,log_check
+from pg_db import connect,sync_facts,start_run,log_check, embed_missing
+
 
 def yn(value):
     return "yes" if value else "NO"
 
 def run(model,k):
-    conn,curr = connect()
-    conn_pg = pg_connect()
+    conn =  connect()
     try:
         #LOAD THE FACTS IN DB
         fact_values = sync_facts(conn)
         print(f"{fact_values} facts loaded")
-
+        embed_missing(conn)
         # LOG THE RUN
-        run_id = start_run(conn, curr, 'test', model, k, PROMPT_VERSION, job_title=None)
+        run_id = start_run(conn, 'test', model, k, PROMPT_VERSION, job_title=None)
 
         gold = load_facts("claims_gold.jsonl")
 
         rows = []
         for item in gold:
-            r = judge(conn_pg,item["claim"],k=k,model=model)
+            r = judge(conn,item["claim"],k=k,model=model)
             predicted = r['answer']['verdict']
             correct = predicted == item['label']
             retrieval_ok = set(item["evidence"]).issubset(r["shown"])
@@ -43,7 +43,6 @@ def run(model,k):
     finally:
 
         conn.close()
-        conn_pg.close()
     return rows
 if __name__ == "__main__":
     model = sys.argv[1]

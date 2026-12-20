@@ -5,6 +5,7 @@ from openai import AzureOpenAI
 from azure.search.documents.models import VectorizedQuery
 from azure.search.documents import SearchClient
 import os
+# from embed_facts import embed_all
 from dotenv import load_dotenv
 load_dotenv()
 
