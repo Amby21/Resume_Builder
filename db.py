@@ -63,11 +63,10 @@ def start_run(conn, curr, kind, model, k, prompt_version, job_title=None):
     return curr.lastrowid
 
 
-def sync_facts(path='facts.jsonl'):
+def sync_facts(conn,path='facts.jsonl'):
     facts = load_facts(path)
     values = [(fact['id'], fact['text'], fact['source'], int(fact['verified'])) for fact in facts]
 
-    conn, cur = connect()
     with conn:
         conn.executemany(
             """INSERT INTO facts (id, text, source, verified)
@@ -77,7 +76,6 @@ def sync_facts(path='facts.jsonl'):
             source = excluded.source,
             verified = excluded.verified""",values,
         )
-    conn.close()
     return len(values)
 
 def cost_usd(served_model,prompt_tokens,completion_tokens):
