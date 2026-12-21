@@ -26,3 +26,4 @@ jobs:
       - run: python -c "from pg_db import connect, init_schema; c = connect(); init_schema(c); c.close()"
         env:
           DATABASE_URL: postgresql://claim:ci_only_password@localhost:5432/claimcheck
+          CONTENTUNDERSTANDING_ENDPOINT: ${{ secrets.CONTENTUNDERSTANDING_ENDPOINT }}
