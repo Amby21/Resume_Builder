@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 
 from facts import load_facts
 from openai import AzureOpenAI
-from azure.search.documents.models import VectorizedQuery
-from azure.search.documents import SearchClient
+# from azure.search.documents.models import VectorizedQuery
+# from azure.search.documents import SearchClient
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 load_dotenv()
 
