@@ -2,8 +2,8 @@ import json
 from facts import load_facts
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from openai import AzureOpenAI
-from azure.search.documents.models import VectorizedQuery
-from azure.search.documents import SearchClient
+# from azure.search.documents.models import VectorizedQuery
+# from azure.search.documents import SearchClient
 import os
 # from embed_facts import embed_all
 from dotenv import load_dotenv
