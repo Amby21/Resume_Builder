@@ -27,3 +27,10 @@ jobs:
         env:
           DATABASE_URL: postgresql://claim:ci_only_password@localhost:5432/claimcheck
           CONTENTUNDERSTANDING_ENDPOINT: ${{ secrets.CONTENTUNDERSTANDING_ENDPOINT }}
+      - run: python check_gate.py
+        env:
+          DATABASE_URL: postgresql://claim:ci_only_password@localhost:5432/claimcheck
+          CONTENTUNDERSTANDING_ENDPOINT: ${{ secrets.CONTENTUNDERSTANDING_ENDPOINT }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
