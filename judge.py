@@ -40,7 +40,7 @@ def judge(conn,claim,k=5,model='gpt-5-mini'):
         return failure_result("retrieval failed: " + type(e).__name__)
     
     messages = build_messages(claim,found)
-    shown = [fact["id"] for score, fact in found]
+    shown = [fact for score, fact in found]
     resp = None
     start = time.perf_counter()
     try:
