@@ -28,7 +28,7 @@ def build_messages(claim,found):
 
 def failure_result(reason, shown=None):
     # Same shape as a normal result, so callers never crash on a failure.
-    return {"answer": fail(reason), "shown": shown or [], "served_model": None,
+    return {"answer": fail(reason), "shown": shown or [],"facts": [], "served_model": None,
             "prompt_tokens": None, "completion_tokens": None,
             "reasoning_tokens": None, "seconds": None}
 
@@ -40,7 +40,8 @@ def judge(conn,claim,k=5,model='gpt-5-mini'):
         return failure_result("retrieval failed: " + type(e).__name__)
     
     messages = build_messages(claim,found)
-    shown = [fact for score, fact in found]
+    shown = [fact["id"] for score, fact in found]
+    facts = [fact for score, fact in found] 
     resp = None
     start = time.perf_counter()
     try:
@@ -55,5 +56,5 @@ def judge(conn,claim,k=5,model='gpt-5-mini'):
     seconds = time.perf_counter() - start
     usage = resp.usage if resp else None
     details = getattr(usage, "completion_tokens_details", None)
-    return {"answer": answer, "shown": shown, "served_model": resp.model if resp else None, "prompt_tokens": usage.prompt_tokens if usage else None,"completion_tokens": usage.completion_tokens if usage else None,"reasoning_tokens": getattr(details, "reasoning_tokens", None), "seconds": round(seconds,2)}
+    return {"answer": answer,"facts": facts, "shown": shown, "served_model": resp.model if resp else None, "prompt_tokens": usage.prompt_tokens if usage else None,"completion_tokens": usage.completion_tokens if usage else None,"reasoning_tokens": getattr(details, "reasoning_tokens", None), "seconds": round(seconds,2)}
     

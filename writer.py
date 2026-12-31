@@ -18,6 +18,8 @@ SYSTEM = (
     'Style: one line, starts with a past-tense action verb, no "I". '
     "If the facts only cover part of the requirement, write a bullet for "
     "the covered part only. Do not stretch. "
+    "If the facts do not address the requirement at all, write no bullet. "
+    'Reply with {"text": "", "fact_ids": []} in that case. '
     "Reply with JSON only, in this shape: "
     '{"text": "the bullet", "fact_ids": ["ids of the facts you used"]}. '
     "Use only ids that appear in the list."
@@ -41,6 +43,8 @@ def write_bullet(requirement_text, facts, model="gpt-6-luna"):
     )
     raw = json.loads(resp.choices[0].message.content)
     bullet = Bullet(**raw)                      # Pydantic checks the shape
+    if not bullet.text.strip():
+        return None
 
     allowed = {f["id"] for f in facts}          # ids we actually gave the model
     if not bullet.fact_ids or not set(bullet.fact_ids) <= allowed:

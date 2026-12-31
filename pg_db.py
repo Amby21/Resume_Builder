@@ -163,6 +163,18 @@ def similarity(conn, question,k=3):
         (float(score), {"id": fid, "text": text, "source": source})
         for fid, text, source, score in rows
     ]
+def log_approval(conn, requirement, bullet, fact_ids, decision, final_text=None):
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO approvals
+                   (requirement, bullet, fact_ids, decision, final_text)
+                   VALUES (%s, %s, %s, %s, %s)
+                   RETURNING approval_id""",
+                (requirement, bullet, fact_ids, decision, final_text),
+            )
+            approval_id = cur.fetchone()[0]
+    return approval_id
 
 if __name__ == "__main__":
     with connect() as conn:            # closes the connection at the end

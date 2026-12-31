@@ -35,3 +35,12 @@ CREATE TABLE IF NOT EXISTS shown_facts (
     fact_id TEXT NOT NULL REFERENCES facts(id),
     PRIMARY KEY (check_id, fact_id)
 );
+CREATE TABLE IF NOT EXISTS approvals (
+  approval_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  requirement text NOT NULL,
+  bullet      text NOT NULL,
+  fact_ids    text[] NOT NULL,
+  decision    text NOT NULL CHECK (decision IN ('approved', 'edited', 'rejected')),
+  final_text  text,
+  decided_at  timestamptz NOT NULL DEFAULT now()
+);
